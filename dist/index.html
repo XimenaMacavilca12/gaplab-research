@@ -1,4 +1,945 @@
-<!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gaplab — Futures Research</title><meta name="description" content="Your private MNQ strategy research lab. Define the blueprint, inspect A++ candidates, and test the rules on historical candles."><link rel="stylesheet" href="style.css"></head>
-<body><aside class="sidebar"><a class="brand" href="#overview"><span class="brand-icon">g<span>↗</span></span>gaplab<span class="brand-dot">®</span></a><div class="workspace-label">YOUR RESEARCH WORKSPACE</div><nav aria-label="Main navigation"><a href="#overview" data-page="overview"><span>◫</span> Research desk</a><a href="#strategies" data-page="strategies"><span>⌕</span> Strategy research</a><a href="#timeframes" data-page="timeframes"><span>◷</span> Timeframe study <small>NEW</small></a><a href="#blueprint" data-page="blueprint"><span>⌘</span> Strategy blueprint</a><a href="#backtest" data-page="backtest"><span>↗</span> Backtest lab</a><a href="#recognition" data-page="recognition"><span>◎</span> A++ recognition <small>LAB</small></a><a href="#journal" data-page="journal"><span>▤</span> Research journal</a><a href="#connection" data-page="connection"><span>⇄</span> TopstepX roadmap</a></nav><div class="sidebar-bottom"><div class="status-dot"></div> Research environment<p>MNQ · Strategy research</p><div class="profile"><span>GL</span><div>Personal workspace<small>Private research</small></div></div></div></aside>
-<div class="shell"><header><div class="breadcrumb">Workspace <span>/</span> <b id="breadcrumb">Research desk</b></div><div class="header-right"><span class="mode"><i></i> RESEARCH ONLY</span><button class="button small" id="exportTop">↗ Export research</button></div></header><main id="main"></main><footer><span>GAPLAB / STRATEGY RESEARCH</span><span><a href="https://github.com/XimenaMacavilca12/gaplab-research/issues/new/choose" target="_blank" rel="noopener">Report an issue ↗</a> &nbsp; · &nbsp; <a href="https://github.com/XimenaMacavilca12/gaplab-research" target="_blank" rel="noopener">Source code ↗</a></span></footer></div><div id="toast" role="status" aria-live="polite"></div><input id="csvFile" type="file" accept=".csv,text/csv" hidden><script type="module" src="app.mjs"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaplab — Private MNQ Strategy Research Lab</title>
+<meta name="description" content="Your private MNQ strategy research lab. Define the blueprint, inspect A++ candidates, and test the rules on historical candles. Research only.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090d;--panel:#0d1117;--line:#1b222c;--text:#e8edf3;--muted:#9aa6b4;--up:#22e39a;--down:#ff5a72;--amber:#ffc24b}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+a{color:inherit}
+.mono{font-family:"JetBrains Mono",monospace;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+/* nav */
+header.nav{position:fixed;top:0;left:0;right:0;z-index:50;background:linear-gradient(#07090dee,#07090d00)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:Unbounded;font-weight:700;font-size:1.15rem}
+.logo span.g{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--up);color:#04140d;font-size:.95rem}
+.links{display:flex;gap:28px;list-style:none;align-items:center}
+.links a{text-decoration:none;color:var(--muted);font-size:.92rem;transition:color .2s}
+.links a:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:999px;font-weight:600;font-size:.95rem;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:var(--up);color:#04140d}
+.btn.ghost{border-color:#2a3440;color:var(--text);background:#0d1117aa}
+.links .btn{padding:9px 18px;color:#04140d}
+.menu-btn{display:none;background:none;border:1px solid #2a3440;color:var(--text);border-radius:8px;width:42px;height:42px;font-size:1.2rem;cursor:pointer}
+/* hero */
+.hero{position:relative;min-height:100vh;display:flex;align-items:flex-end;padding:0 0 90px;overflow:hidden}
+#chart{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#07090df2 0%,#07090dbb 40%,#07090d22 75%),linear-gradient(0deg,#07090d 0%,#07090d00 40%);pointer-events:none}
+.hero .wrap{position:relative;z-index:2;width:100%}
+.tag{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border:1px solid #2a3440;border-radius:999px;background:#0d1117cc;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 12px var(--up);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.3}}
+h1{font-family:Unbounded;font-weight:700;font-size:clamp(2.3rem,6vw,5rem);line-height:1.04;letter-spacing:-.02em;margin:22px 0 22px;max-width:15ch}
+h1 em{font-style:normal;color:var(--up)}
+.lede{color:#c3ccd6;font-size:clamp(1rem,1.6vw,1.2rem);max-width:52ch;margin-bottom:34px}
+.cta{display:flex;gap:14px;flex-wrap:wrap}
+.readout{position:absolute;right:24px;top:96px;z-index:2;text-align:right;color:var(--muted)}
+.readout b{display:block;font-family:Unbounded;font-size:1.5rem;color:var(--text);letter-spacing:0;margin-top:4px}
+/* ticker */
+.ticker{border-block:1px solid var(--line);overflow:hidden;background:var(--panel)}
+.track{display:flex;gap:48px;width:max-content;padding:16px 0;animation:scroll 40s linear infinite;color:var(--muted)}
+.track span::before{content:"◆";color:var(--up);margin-right:14px;font-size:.6rem;vertical-align:middle}
+@keyframes scroll{to{transform:translateX(-50%)}}
+/* sections */
+section.block{padding:120px 0}
+.eyebrow{color:var(--up);margin-bottom:16px;display:block}
+h2{font-family:Unbounded;font-weight:700;font-size:clamp(1.8rem,3.6vw,2.9rem);line-height:1.12;letter-spacing:-.015em;max-width:20ch}
+.sub{color:var(--muted);max-width:56ch;margin-top:18px;font-size:1.05rem}
+.lab{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;margin-top:60px}
+.feature{background:radial-gradient(circle at 80% 0%,#22e39a22,transparent 60%),var(--panel);border:1px solid var(--line);border-radius:22px;padding:40px;display:flex;flex-direction:column;justify-content:space-between;min-height:440px}
+.feature h3{font-family:Unbounded;font-size:1.6rem;margin:14px 0 14px}
+.feature p{color:var(--muted)}
+.rules{margin-top:30px;display:grid;gap:10px}
+.rule{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:#07090d;font-size:.93rem}
+.rule .mono{font-size:.7rem;color:var(--up)}
+.rule .mono.w{color:var(--amber)}
+.modules{list-style:none;border-top:1px solid var(--line)}
+.modules li{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:20px 4px;border-bottom:1px solid var(--line);transition:background .2s,padding .2s}
+.modules li:hover{background:#0d1117;padding-left:12px}
+.modules .n{color:#6f7c8b;padding-top:3px}
+.modules h4{font-size:1.05rem;font-weight:600}
+.modules p{color:var(--muted);font-size:.93rem}
+.new{font-family:"JetBrains Mono";font-size:.62rem;color:#04140d;background:var(--amber);padding:2px 7px;border-radius:5px;margin-left:8px;vertical-align:middle;letter-spacing:.08em}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:64px;position:relative}
+.steps::before{content:"";position:absolute;top:22px;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--up),#2a3440)}
+.step{padding-right:28px;position:relative}
+.step .k{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--up);color:var(--up);font-family:"JetBrains Mono";font-size:.85rem;position:relative}
+.step h3{font-size:1.12rem;margin:22px 0 8px;font-weight:600}
+.step p{color:var(--muted);font-size:.94rem}
+/* aplus */
+.aplus{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.scan{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px}
+.scan-head{display:flex;justify-content:space-between;color:var(--muted);margin-bottom:18px}
+.cand{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.grade{font-family:Unbounded;font-size:.85rem;padding:6px 10px;border-radius:8px;background:#22e39a1f;color:var(--up)}
+.grade.b{background:#ffc24b1f;color:var(--amber)}
+.grade.c{background:#ff5a721f;color:var(--down)}
+.cand small{display:block;color:var(--muted);font-size:.82rem}
+.bar{width:90px;height:6px;background:#1b222c;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--up)}
+/* roadmap */
+.road{border:1px solid var(--line);border-radius:26px;padding:56px;background:linear-gradient(135deg,#0d1117,#07090d);display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.phases{display:grid;gap:14px}
+.phase{display:flex;gap:16px;align-items:flex-start;padding:18px;border-radius:14px;border:1px solid var(--line);background:#07090d}
+.phase .mono{color:var(--up);white-space:nowrap;padding-top:2px}
+.phase.next .mono{color:var(--amber)}
+.phase p{color:var(--muted);font-size:.93rem}
+.phase h4{font-weight:600}
+/* notice */
+.notice{display:flex;gap:18px;align-items:flex-start;border-left:3px solid var(--amber);padding:22px 26px;background:#ffc24b0d;border-radius:0 14px 14px 0;color:#d6dde5;max-width:880px}
+.notice strong{color:var(--amber)}
+/* form */
+.access{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+form{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:34px;display:grid;gap:18px}
+label{display:grid;gap:8px;font-size:.9rem;color:#c3ccd6}
+input,select,textarea{font:inherit;color:var(--text);background:#07090d;border:1px solid #2a3440;border-radius:10px;padding:13px 14px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--up);outline-offset:1px;border-color:transparent}
+.err{color:var(--down);font-size:.82rem;min-height:1em}
+.ok{display:none;padding:26px;border:1px solid var(--up);border-radius:16px;background:#22e39a12}
+.ok h3{font-family:Unbounded;font-size:1.2rem;margin-bottom:6px}
+footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-size:.88rem}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+[hidden]{display:none!important}
+/* agents view */
+.links a.active{color:var(--text)}
+.ag-hero{position:relative;padding:160px 0 100px;background:radial-gradient(circle at 85% 10%,#22e39a1c,transparent 45%),radial-gradient(circle at 10% 90%,#ffc24b12,transparent 40%);border-bottom:1px solid var(--line);overflow:hidden}
+.ag-hero h1{max-width:17ch}
+.agents{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:40px}
+.agent{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.agent.vault{border-color:#ffc24b55;background:radial-gradient(circle at 90% 0%,#ffc24b14,transparent 55%),var(--panel)}
+.ag-top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted)}
+.ag-status{display:inline-flex;align-items:center;gap:8px;font-size:.68rem}
+.ag-status i{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.ag-status.done i{background:var(--up);box-shadow:0 0 10px var(--up)}
+.agent h3{font-family:Unbounded;font-size:1.25rem;line-height:1.2}
+.ag-strat{color:var(--amber);font-size:.7rem;letter-spacing:.08em}
+.agent p{color:var(--muted);font-size:.93rem}
+.ag-rules{list-style:none;display:grid;gap:6px;font-size:.86rem;color:#c3ccd6}
+.ag-rules li{padding-left:18px;position:relative}
+.ag-rules li::before{content:"›";position:absolute;left:4px;color:var(--up)}
+.agent canvas{width:100%;height:120px;display:block;border-radius:12px;background:#07090d;border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#07090d;min-width:0}
+.stat span{display:block;color:#7f8c9b;font-size:.6rem}
+.stat b{font-family:Unbounded;font-size:.92rem;font-weight:500;white-space:nowrap}
+.pos{color:var(--up)}.neg{color:var(--down)}
+.desk-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.demo-note{margin-top:28px;display:inline-flex;gap:10px;align-items:center;padding:9px 14px;border:1px solid #ffc24b44;border-radius:999px;color:var(--amber);font-size:.68rem;background:#ffc24b0d}
+.demo-note.real{border-color:#22e39a55;color:var(--up);background:#22e39a0d}
+.demo-note.bad{border-color:#ff5a7255;color:var(--down);background:#ff5a720d}
+.desk-btns{display:flex;gap:12px;flex-wrap:wrap}
+.desk-btns label{cursor:pointer}
+.desk-btns label:focus-within{outline:2px solid var(--amber);outline-offset:3px}
+.sr-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.upload-help{margin-top:16px;max-width:760px}
+.upload-help p{color:var(--muted);font-size:.9rem;line-height:1.6;margin:0}
+.upload-help strong{color:var(--text)}
+.linkbtn{margin-top:10px;background:none;border:0;padding:0;color:var(--amber);font-size:.72rem;cursor:pointer;text-decoration:underline}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.summary .stat{padding:18px 20px;background:var(--panel)}
+.summary .stat b{font-size:1.25rem}
+.report{display:grid;grid-template-columns:1fr 1.2fr;gap:40px;align-items:start;margin-top:56px}
+.log{list-style:none;font-family:"JetBrains Mono",monospace;font-size:.78rem;border:1px solid var(--line);border-radius:18px;background:var(--panel);min-height:200px;max-height:360px;overflow:hidden}
+.log li{display:grid;grid-template-columns:auto 1fr auto;gap:14px;padding:11px 18px;border-bottom:1px solid var(--line);color:#c3ccd6}
+.log li .t{color:#7f8c9b}
+.log li.empty{display:block;color:#7f8c9b}
+.src{margin-top:18px;color:var(--muted);font-size:.88rem}
+.src a{color:var(--up)}
+/* replay view */
+.rp-board{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;margin-top:22px}
+.rp-chart{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;min-width:0}
+.rp-chart-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.72rem;margin-bottom:12px}
+.rp-chart-top b{color:var(--text);font-weight:500}
+.rp-ind{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.rp-ind>span{font-size:.7rem;color:var(--muted);margin-right:4px;letter-spacing:.04em;text-transform:uppercase}
+.rp-ind button{font:500 .72rem "JetBrains Mono",monospace;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:border-color .2s,color .2s,background .2s}
+.rp-ind button i{width:8px;height:8px;border-radius:50%;background:var(--c);opacity:.35;transition:opacity .2s}
+.rp-ind button:hover{color:var(--text)}
+.rp-ind button[aria-pressed="true"]{color:var(--text);border-color:var(--c);background:rgba(255,255,255,.04)}
+.rp-ind button[aria-pressed="true"] i{opacity:1}
+.rp-ind button:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+#rp-cv{width:100%;height:420px;display:block;border-radius:12px;background:#07090d;border:1px solid var(--line)}
+.rp-ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.rp-ctrl label{color:#7f8c9b;font-size:.68rem}
+.rp-ctrl select{width:auto;flex:0 0 auto;background:#07090d;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 12px;font:inherit;font-size:.8rem}
+.rp-jumpwrap{margin-top:14px;display:grid;gap:6px;color:#7f8c9b;font-size:.66rem}
+.rp-jumpwrap input{width:100%;accent-color:#ffc24b}
+.rp-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.rp-side .stats{grid-template-columns:1fr 1fr}
+.rp-trade{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rp-buy,.rp-sell{border:0;border-radius:14px;padding:16px 10px;font-family:Unbounded;font-weight:600;font-size:.9rem;cursor:pointer;color:#05070a}
+.rp-buy{background:var(--up)}.rp-sell{background:var(--down)}
+.rp-close{grid-column:1/-1;background:transparent;border:1px solid var(--line);color:var(--text);border-radius:14px;padding:12px;cursor:pointer;font:inherit}
+.rp-trade button:disabled{opacity:.35;cursor:not-allowed}
+.rp-keys{color:#7f8c9b;font-size:.66rem;line-height:1.8}
+.rp-side .log{min-height:140px;max-height:300px}
+.rp-side .log li{grid-template-columns:1fr auto;gap:8px;padding:10px 14px;font-size:.72rem}
+.rp-side .log li .t{grid-column:1/-1}
+.rp-srcs{margin-top:10px;display:flex;gap:16px;flex-wrap:wrap}
+@media (max-width:900px){.rp-board{grid-template-columns:1fr}#rp-cv{height:320px}}
+@media (max-width:560px){#rp-cv{height:260px}.rp-side .log li .t{display:block}}
+@media (max-width:900px){
+ .agents,.report{grid-template-columns:1fr}
+ .ag-hero{padding:130px 0 72px}
+}
+@media (max-width:560px){
+ .stats{grid-template-columns:1fr 1fr}
+ .summary{grid-template-columns:1fr}
+ .agent{padding:22px}
+ .log li{grid-template-columns:1fr auto}
+ .log li .t{display:none}
+}
+@media (max-width:900px){
+ .links{display:none;position:absolute;top:72px;left:0;right:0;flex-direction:column;background:#07090d;padding:24px;border-bottom:1px solid var(--line);gap:20px}
+ .links.open{display:flex}
+ .menu-btn{display:block}
+ .lab,.aplus,.road,.access{grid-template-columns:1fr}
+ .steps{grid-template-columns:1fr 1fr;gap:40px 0}
+ .steps::before{display:none}
+ .road{padding:32px}
+ .readout{display:none}
+ section.block{padding:84px 0}
+}
+@media (max-width:560px){
+ .steps{grid-template-columns:1fr}
+ .feature,form{padding:26px}
+ .hero{padding-bottom:60px}
+ .rule{flex-direction:column;align-items:flex-start;gap:4px}
+}
+@media (prefers-reduced-motion:reduce){
+ *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<header class="nav">
+ <div class="wrap">
+  <a href="#top" class="logo" aria-label="Gaplab home"><span class="g">g</span>gaplab</a>
+  <button class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">☰</button>
+  <ul class="links" id="nav-links">
+   <li><a href="#lab">The lab</a></li>
+   <li><a href="#workflow">Workflow</a></li>
+   <li><a href="#aplus">A++ recognition</a></li>
+   <li><a href="#roadmap">Roadmap</a></li>
+   <li><a href="#agents" id="nav-agents">Agents</a></li>
+   <li><a href="#replay" id="nav-replay">Replay <span class="new">NEW</span></a></li>
+   <li><a href="#access" class="btn primary">Request access</a></li>
+  </ul>
+ </div>
+</header>
+
+<main id="top">
+<section class="hero" aria-label="Introduction">
+ <canvas id="chart" aria-hidden="true"></canvas>
+ <div class="readout mono" aria-hidden="true">MNQ · research feed<b id="px">—</b></div>
+ <div class="wrap">
+  <span class="tag mono"><span class="dot"></span>Private research lab · MNQ</span>
+  <h1>Study the edge <em>before</em> you trade it.</h1>
+  <p class="lede">Your private MNQ strategy research lab. Define the blueprint, inspect A++ candidates, and test the rules on historical candles, with an AI assistant working alongside you.</p>
+  <div class="cta">
+   <a href="#lab" class="btn primary">Explore the lab ↗</a>
+   <a href="#access" class="btn ghost">Request access</a>
+  </div>
+ </div>
+</section>
+
+<div class="ticker" aria-hidden="true">
+ <div class="track mono">
+  <span>Research desk</span><span>Practice replay</span><span>Strategy research</span><span>Timeframe study</span><span>Strategy blueprint</span><span>Backtest lab</span><span>A++ recognition</span><span>Research journal</span><span>TopstepX roadmap</span>
+  <span>Research desk</span><span>Practice replay</span><span>Strategy research</span><span>Timeframe study</span><span>Strategy blueprint</span><span>Backtest lab</span><span>A++ recognition</span><span>Research journal</span><span>TopstepX roadmap</span>
+ </div>
+</div>
+
+<section class="block" id="lab">
+ <div class="wrap">
+  <span class="eyebrow mono">The lab</span>
+  <h2 class="reveal">One workspace for every part of your MNQ research.</h2>
+  <p class="sub reveal">Gaplab keeps your rules, your setups and your notes in one private place, so every idea gets written down, tested and reviewed instead of traded on a hunch.</p>
+  <div class="lab">
+   <article class="feature reveal">
+    <div>
+     <span class="mono" style="color:var(--up)">⌘ Strategy blueprint</span>
+     <h3>Write the rules once. Hold every trade to them.</h3>
+     <p>Spell out exactly what a setup needs: session, timeframe, structure and confirmation. The assistant uses your blueprint to grade every candidate it finds.</p>
+    </div>
+    <div class="rules" aria-label="Example blueprint rules">
+     <div class="rule">Session window defined <span class="mono">Rule 01 · set</span></div>
+     <div class="rule">Higher-timeframe bias agrees <span class="mono">Rule 02 · set</span></div>
+     <div class="rule">Entry trigger confirmed on candle close <span class="mono w">Rule 03 · drafting</span></div>
+    </div>
+   </article>
+   <ul class="modules reveal">
+    <li><span class="n mono">01</span><div><h4>Research desk</h4><p>Your home base for the day's research, notes and open questions.</p></div></li>
+    <li><span class="n mono">02</span><div><h4>Backtest lab</h4><p>Run your blueprint against historical MNQ candles and see how the rules hold up.</p></div></li>
+    <li><span class="n mono">03</span><div><h4>Practice replay</h4><p>Replay past sessions bar by bar and practise reading setups as they form. <a href="#replay" class="src-link" style="color:var(--up)">Open replay →</a></p></div></li>
+    <li><span class="n mono">04</span><div><h4>Timeframe study <span class="new">NEW</span></h4><p>Compare how the same setup looks across timeframes before you commit to one.</p></div></li>
+    <li><span class="n mono">05</span><div><h4>Research journal</h4><p>Log every finding, so lessons build up instead of getting lost.</p></div></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="block" id="workflow" style="background:var(--panel);border-block:1px solid var(--line)">
+ <div class="wrap">
+  <span class="eyebrow mono">Workflow</span>
+  <h2 class="reveal">How a research session runs.</h2>
+  <div class="steps">
+   <div class="step reveal"><div class="k">01</div><h3>Define the blueprint</h3><p>Write your strategy as clear, checkable rules the assistant can follow.</p></div>
+   <div class="step reveal"><div class="k">02</div><h3>Inspect candidates</h3><p>Review the setups the assistant flags and see which rules each one meets.</p></div>
+   <div class="step reveal"><div class="k">03</div><h3>Test on history</h3><p>Run the rules on historical candles to see where they hold and where they break.</p></div>
+   <div class="step reveal"><div class="k">04</div><h3>Replay and journal</h3><p>Practise in replay, then record what you learned for the next session.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="block" id="aplus">
+ <div class="wrap aplus">
+  <div class="reveal">
+   <span class="eyebrow mono">◎ A++ recognition</span>
+   <h2>Only the cleanest setups make the cut.</h2>
+   <p class="sub">The assistant checks each candidate against your blueprint and grades it. A++ means every rule lines up. Anything less is shown with the rules it missed, so you can see why it was passed over.</p>
+  </div>
+  <div class="scan reveal" aria-label="Example candidate grading">
+   <div class="scan-head mono"><span>Candidate review</span><span>Example</span></div>
+   <div class="cand"><span class="grade">A++</span><div>All blueprint rules met<small>Bias, session, structure and trigger aligned</small></div><span class="bar"><i style="width:100%"></i></span></div>
+   <div class="cand"><span class="grade b">B</span><div>Trigger not confirmed<small>Closed before the entry rule was met</small></div><span class="bar"><i style="width:70%;background:var(--amber)"></i></span></div>
+   <div class="cand"><span class="grade c">C</span><div>Against higher-timeframe bias<small>Skipped, logged to the journal</small></div><span class="bar"><i style="width:40%;background:var(--down)"></i></span></div>
+  </div>
+ </div>
+</section>
+
+<section class="block" id="roadmap" style="padding-top:0">
+ <div class="wrap">
+  <div class="road reveal">
+   <div>
+    <span class="eyebrow mono">⇄ TopstepX roadmap</span>
+    <h2>From research to a funded-account plan.</h2>
+    <p class="sub">Gaplab starts with research only. The roadmap lays out how tested rules could carry over to a TopstepX evaluation once they've earned it.</p>
+   </div>
+   <div class="phases">
+    <div class="phase"><span class="mono">Now</span><div><h4>Research and backtesting</h4><p>Blueprint, A++ recognition, backtest lab, replay and journal.</p></div></div>
+    <div class="phase next"><span class="mono">Next</span><div><h4>Rule review</h4><p>Check tested rules against the limits a TopstepX account sets.</p></div></div>
+    <div class="phase next"><span class="mono">Later</span><div><h4>TopstepX plan</h4><p>A written plan for taking a proven blueprint into an evaluation.</p></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="block" style="padding-top:0" aria-label="Research only notice">
+ <div class="wrap">
+  <div class="notice reveal"><span aria-hidden="true">⚠</span><p><strong>Research only.</strong> Gaplab is a study and testing tool. It doesn't place trades, give financial advice or promise results. Results on historical candles don't guarantee future performance.</p></div>
+ </div>
+</section>
+
+<section class="block" id="access" style="background:var(--panel);border-top:1px solid var(--line)">
+ <div class="wrap access">
+  <div class="reveal">
+   <span class="eyebrow mono">Request access</span>
+   <h2>Get a seat in the lab.</h2>
+   <p class="sub">Gaplab is a private workspace. Tell us a little about how you research MNQ and you'll be first to hear when a spot opens.</p>
+  </div>
+  <div class="reveal">
+   <form id="form" novalidate>
+    <label>Name<input id="name" name="name" autocomplete="name"><span class="err" id="e-name"></span></label>
+    <label>Email<input id="email" name="email" type="email" autocomplete="email"><span class="err" id="e-email"></span></label>
+    <label>What do you want to research first?
+     <select id="focus" name="focus">
+      <option value="">Choose one</option>
+      <option>Strategy blueprint</option>
+      <option>Backtest lab</option>
+      <option>A++ recognition</option>
+      <option>Practice replay</option>
+      <option>TopstepX roadmap</option>
+      <option>Strategy agents</option>
+     </select><span class="err" id="e-focus"></span></label>
+    <label>Anything else? (optional)<textarea id="msg" rows="3"></textarea></label>
+    <button class="btn primary" type="submit" style="justify-self:start">Request access ↗</button>
+   </form>
+   <div class="ok" id="ok" role="status"><h3>You're on the list.</h3><p>Thanks. Your request has been noted and you'll hear when a seat in the lab opens.</p></div>
+  </div>
+ </div>
+</section>
+</main>
+
+<main id="agents" hidden>
+<section class="ag-hero" aria-label="Strategy agents">
+ <div class="wrap">
+  <span class="tag mono"><span class="dot"></span>Agent desk · MNQ backtests</span>
+  <h1>One agent per strategy. <em>One report</em> for you.</h1>
+  <p class="lede">Gaplab runs a team of research agents. Each one owns a single strategy: it learns the rules, backtests them on past MNQ candles and reports back what that strategy would have made or lost. You compare them side by side before any of them goes near a real account.</p>
+  <div class="cta">
+   <a href="#agent-desk" class="btn primary">See the agent desk ↓</a>
+   <a href="#access" class="btn ghost">Request access</a>
+  </div>
+ </div>
+</section>
+
+<section class="block" id="agent-how" style="background:var(--panel);border-bottom:1px solid var(--line)">
+ <div class="wrap">
+  <span class="eyebrow mono">How the agents work</span>
+  <h2 class="reveal">Many strategies, researched at once.</h2>
+  <div class="steps">
+   <div class="step reveal"><div class="k">01</div><h3>Assign a strategy</h3><p>Each agent is given one strategy from the Quant Trading Vault and turns it into rules it can check, candle by candle.</p></div>
+   <div class="step reveal"><div class="k">02</div><h3>Backtest the past</h3><p>The agent replays historical MNQ candles and takes every trade its rules allow, with the same size, stop and target every time.</p></div>
+   <div class="step reveal"><div class="k">03</div><h3>Report profit or loss</h3><p>It reports back net P&amp;L in points and dollars, trades taken, win rate and its worst drawdown.</p></div>
+   <div class="step reveal"><div class="k">04</div><h3>Compare and decide</h3><p>Agents are ranked side by side. The strongest go into your research journal for a closer look in replay.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="block" id="agent-desk">
+ <div class="wrap">
+  <div class="desk-head">
+   <div>
+    <span class="eyebrow mono">The agent desk</span>
+    <h2>Every agent, every result, in one view.</h2>
+    <p class="sub">Each agent trades 1 MNQ contract with a 20-point stop and a 30-point target, at $2 a point, before fees. Same rules for all, so the results are a fair comparison.</p>
+   </div>
+   <div class="desk-btns">
+    <label class="btn ghost" for="csv-in" id="up-btn">⇪ Upload candles</label>
+    <input type="file" id="csv-in" accept=".csv,.txt,text/csv,text/plain" class="sr-file">
+    <button class="btn primary" id="rerun" type="button">↻ Run a new backtest</button>
+   </div>
+  </div>
+  <div class="demo-note mono" id="data-note" aria-live="polite">⚠ Demo run on simulated candles, not real results</div>
+  <div class="upload-help">
+   <p><strong>Backtest on real MNQ history.</strong> Export past MNQ candles from TradingView, NinjaTrader or your data provider as a CSV or text file, then press <strong>Upload candles</strong>. The file needs a date or time column plus open, high, low and close. Every agent then tests that exact period and each trade shows its real date and time. The file is read in your browser and never sent anywhere. Want to try it first? The sample test file below has 2,000 made-up 5-minute candles in the right format. Its prices are not real market data.</p>
+   <button type="button" class="linkbtn mono" id="sample-run">▶ Run the sample now</button> <button type="button" class="linkbtn mono" id="sample-dl">⇩ Download a sample test file</button> <button type="button" class="linkbtn mono" id="use-demo" hidden>↺ Switch back to practice candles</button>
+  </div>
+
+  <div class="summary" aria-live="polite">
+   <div class="stat"><span class="mono">Desk net P&amp;L</span><b id="sum-pnl">—</b></div>
+   <div class="stat"><span class="mono">Leading agent</span><b id="sum-lead">—</b></div>
+   <div class="stat"><span class="mono">Trades reported</span><b id="sum-trades">—</b></div>
+  </div>
+
+  <div class="agents" id="agent-grid"></div>
+
+  <div class="report">
+   <div>
+    <span class="eyebrow mono">Report feed</span>
+    <h2>Trades reported back as they happen.</h2>
+    <p class="sub">While a backtest runs, every closed trade is reported to you: which agent took it, the direction and what it made or lost. When the run ends, each agent files its summary.</p>
+    <p class="src">Strategy source: <a href="https://github.com/brainbrick-trades/The-Quant-Trading-Vault/blob/main/strategies/1-2-3-Pattern-Quantitative-Trading-Strategy-with-EMAs-MACD-and-4th-Candle-Extension.md" target="_blank" rel="noopener">The Quant Trading Vault ↗</a></p>
+   </div>
+   <ul class="log" id="log" aria-label="Trade report feed"><li class="empty">Waiting for the agents to start…</li></ul>
+  </div>
+ </div>
+</section>
+
+<section class="block" style="padding-top:0" aria-label="Research only notice">
+ <div class="wrap">
+  <div class="notice"><span aria-hidden="true">⚠</span><p><strong>Research only.</strong> The agents study and test strategies. They don't place trades or give financial advice. Backtest results on past candles don't guarantee future performance.</p></div>
+ </div>
+</section>
+</main>
+
+<main id="replay" hidden>
+<section class="ag-hero" aria-label="Practice replay">
+ <div class="wrap">
+  <span class="tag mono"><span class="dot"></span>Practice replay · MNQ</span>
+  <h1>Replay the past. <em>Trade it</em> bar by bar.</h1>
+  <p class="lede">Pick a point in past MNQ candles and let the session play forward one candle at a time. Read the setup as it forms, press Buy or Sell, and see what your call would have made or lost. No hindsight, no real money.</p>
+  <div class="cta">
+   <a href="#replay-desk" class="btn primary">Start a replay ↓</a>
+   <a href="#access" class="btn ghost">Request access</a>
+  </div>
+ </div>
+</section>
+
+<section class="block" id="replay-desk">
+ <div class="wrap">
+  <div class="desk-head">
+   <div>
+    <span class="eyebrow mono">Practice replay</span>
+    <h2>Step through the session.</h2>
+    <p class="sub">Practice trades use 1 MNQ contract with a 20-point stop and a 30-point target, at $2 a point, the same rules as the agents. Nothing is sent to a broker.</p>
+   </div>
+   <div class="desk-btns">
+    <label class="btn ghost" for="rp-csv">⇪ Upload candles</label>
+    <input type="file" id="rp-csv" accept=".csv,.txt,text/csv,text/plain" class="sr-file">
+    <button class="btn primary" id="rp-sample" type="button">▶ Load sample candles</button>
+   </div>
+  </div>
+  <div class="demo-note mono" id="rp-note" aria-live="polite">⚠ Practice candles, made-up prices</div>
+  <div class="rp-srcs">
+   <button type="button" class="linkbtn mono" id="rp-desk">⇄ Use the candles loaded on the Agents page</button>
+   <button type="button" class="linkbtn mono" id="rp-practice">↺ Switch to practice candles</button>
+  </div>
+
+  <div class="rp-board">
+   <div class="rp-chart">
+    <div class="rp-chart-top mono"><span>MNQ · <b id="rp-time">—</b></span><span>Last <b id="rp-price">—</b></span></div>
+    <div class="rp-ind" id="rp-ind" role="group" aria-label="Chart indicators">
+     <span class="mono">Indicators</span>
+     <button type="button" data-ind="e9" aria-pressed="true" style="--c:#ffc24b"><i></i>EMA 9</button>
+     <button type="button" data-ind="e20" aria-pressed="true" style="--c:#7aa2c8"><i></i>EMA 20</button>
+     <button type="button" data-ind="s50" aria-pressed="false" style="--c:#ff9f5a"><i></i>SMA 50</button>
+     <button type="button" data-ind="s200" aria-pressed="false" style="--c:#e8edf3"><i></i>SMA 200</button>
+     <button type="button" data-ind="bb" aria-pressed="false" style="--c:#5ec8e6"><i></i>Bollinger Bands</button>
+     <button type="button" data-ind="fvg" aria-pressed="false" style="--c:#22e39a"><i></i>Fair Value Gaps</button>
+     <button type="button" data-ind="rsi" aria-pressed="false" style="--c:#c792ea"><i></i>RSI 14</button>
+     <button type="button" data-ind="macd" aria-pressed="false" style="--c:#7aa2c8"><i></i>MACD</button>
+    </div>
+    <canvas id="rp-cv" role="img" aria-label="Replay candlestick chart with your chosen indicators"></canvas>
+    <div class="rp-ctrl">
+     <button class="btn ghost" id="rp-restart" type="button">⏮ Restart</button>
+     <button class="btn primary" id="rp-play" type="button">▶ Play</button>
+     <button class="btn ghost" id="rp-step" type="button">Next candle ⏭</button>
+     <label for="rp-speed" class="mono">Speed</label>
+     <select id="rp-speed"><option value="900">Slow</option><option value="450" selected>Normal</option><option value="180">Fast</option><option value="60">Very fast</option></select>
+    </div>
+    <div class="rp-jumpwrap mono"><label for="rp-jump">Jump to a point in the data</label><input type="range" id="rp-jump" min="30" max="100" value="60"></div>
+   </div>
+   <div class="rp-side">
+    <div class="stats">
+     <div class="stat"><span class="mono">Open trade</span><b id="rp-open">Flat</b></div>
+     <div class="stat"><span class="mono">Session P&amp;L</span><b id="rp-real">$0</b></div>
+     <div class="stat"><span class="mono">Trades</span><b id="rp-trades">0</b></div>
+     <div class="stat"><span class="mono">Win rate</span><b id="rp-win">—</b></div>
+    </div>
+    <div class="rp-trade">
+     <button class="rp-buy" id="rp-buy" type="button">Buy</button>
+     <button class="rp-sell" id="rp-sell" type="button">Sell</button>
+     <button class="rp-close mono" id="rp-flat" type="button" disabled>Close trade at market</button>
+    </div>
+    <p class="rp-keys mono">Keys: Space play or pause · → next candle · B buy · S sell · X close</p>
+    <ul class="log" id="rp-log" aria-label="Practice trade log"><li class="empty">No practice trades yet. Press Buy or Sell when you see a setup.</li></ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="block" style="padding-top:0" aria-label="Research only notice">
+ <div class="wrap">
+  <div class="notice"><span aria-hidden="true">⚠</span><p><strong>Practice only.</strong> Replay trades are simulated on past candles to train your eye. They aren't real orders or financial advice, and past results don't guarantee future performance.</p></div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="wrap">
+  <a href="#top" class="logo" aria-label="Back to top"><span class="g">g</span>gaplab</a>
+  <span>Private MNQ strategy research · Research only, not financial advice</span>
+ </div>
+</footer>
+
+<script>
+// mobile nav
+const mb=document.querySelector('.menu-btn'),nl=document.getElementById('nav-links');
+mb.addEventListener('click',()=>{const o=nl.classList.toggle('open');mb.setAttribute('aria-expanded',o)});
+nl.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nl.classList.remove('open');mb.setAttribute('aria-expanded',false)}));
+
+// reveal
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+// flowing chart
+(function(){
+ const cv=document.getElementById('chart'),ctx=cv.getContext('2d'),pxEl=document.getElementById('px');
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let W,H,dpr,cw,candles=[],off=0,lo=0,hi=1,drift=0,last=21000;
+ function rnd(){return (Math.random()+Math.random()+Math.random()-1.5)}
+ function next(){
+  drift+=rnd()*0.6;drift*=0.92;
+  const o=last,vol=9+Math.random()*10,c=o+rnd()*vol+drift*3;
+  const h=Math.max(o,c)+Math.random()*vol*.7,l=Math.min(o,c)-Math.random()*vol*.7;
+  last=c;const big=Math.abs(c-o)>vol*1.25&&Math.random()<.35;
+  return {o,h,l,c,big};
+ }
+ function size(){
+  dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  cw=W<600?11:15;const need=Math.ceil(W/cw)+3;
+  while(candles.length<need)candles.push(next());
+  if(candles.length>need)candles=candles.slice(-need);
+  const r=range();lo=r[0];hi=r[1];
+ }
+ function range(){let a=Infinity,b=-Infinity;candles.forEach(k=>{a=Math.min(a,k.l);b=Math.max(b,k.h)});const p=(b-a)*.15;return [a-p,b+p]}
+ function y(v){const top=H*.16,bot=H*.86;return bot-(v-lo)/(hi-lo)*(bot-top)}
+ function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='#141a22';ctx.lineWidth=1;
+  for(let i=1;i<8;i++){const gy=H*i/8;ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke()}
+  const step=cw*8,gx0=-(off%step);
+  for(let x=gx0;x<W;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+  // moving average
+  ctx.beginPath();let s=0;const n=12;
+  candles.forEach((k,i)=>{s+=k.c;if(i>=n)s-=candles[i-n].c;const m=s/Math.min(i+1,n),x=i*cw-off+cw/2;i?ctx.lineTo(x,y(m)):ctx.moveTo(x,y(m))});
+  ctx.strokeStyle='#ffc24b88';ctx.lineWidth=2;ctx.stroke();
+  // candles
+  candles.forEach((k,i)=>{
+   const x=i*cw-off,up=k.c>=k.o,col=up?'#22e39a':'#ff5a72';
+   ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=1.2;
+   ctx.beginPath();ctx.moveTo(x+cw/2,y(k.h));ctx.lineTo(x+cw/2,y(k.l));ctx.stroke();
+   const t=y(Math.max(k.o,k.c)),b=y(Math.min(k.o,k.c));
+   ctx.globalAlpha=up?.9:.85;ctx.fillRect(x+2,t,cw-4,Math.max(1.5,b-t));ctx.globalAlpha=1;
+   if(k.big&&up){const my=y(k.h)-16;ctx.fillStyle='#ffc24b';ctx.beginPath();ctx.moveTo(x+cw/2,my-6);ctx.lineTo(x+cw/2+5,my);ctx.lineTo(x+cw/2,my+6);ctx.lineTo(x+cw/2-5,my);ctx.fill();
+    ctx.font='600 10px "JetBrains Mono",monospace';ctx.textAlign='center';ctx.fillText('A++',x+cw/2,my-11)}
+  });
+  // last price line
+  const lk=candles[candles.length-1],ly=y(lk.c),lc=lk.c>=lk.o?'#22e39a':'#ff5a72';
+  ctx.setLineDash([4,5]);ctx.strokeStyle=lc;ctx.globalAlpha=.6;ctx.beginPath();ctx.moveTo(0,ly);ctx.lineTo(W,ly);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+  ctx.fillStyle=lc;ctx.fillRect(W-78,ly-11,78,22);ctx.fillStyle='#04140d';ctx.font='600 11px "JetBrains Mono",monospace';ctx.textAlign='center';ctx.fillText(lk.c.toFixed(2),W-39,ly+4);
+  pxEl.textContent=lk.c.toFixed(2);
+ }
+ let live=null;
+ function tick(){
+  off+=0.55;
+  const lk=candles[candles.length-1];
+  if(!live)live={t:lk.c};
+  lk.c+=(live.t-lk.c)*.06+rnd()*.4;lk.h=Math.max(lk.h,lk.c);lk.l=Math.min(lk.l,lk.c);
+  if(off>=cw){off-=cw;candles.shift();last=lk.c;const nk=next();nk.c=nk.o;nk.h=nk.l=nk.o;live={t:nk.o+rnd()*16+drift*3};candles.push(nk)}
+  const r=range();lo+=(r[0]-lo)*.04;hi+=(r[1]-hi)*.04;
+  draw();requestAnimationFrame(tick);
+ }
+ size();addEventListener('resize',size);draw();
+ if(!reduce)requestAnimationFrame(tick);
+})();
+
+// strategy agents desk
+const Desk=(function(){
+ const STOP=20,TGT=30,HOLD=24,PT=2,DEMO_N=1400,VAULT='https://github.com/brainbrick-trades/The-Quant-Trading-Vault/blob/main/strategies/';
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const rnd=()=>Math.random()+Math.random()+Math.random()-1.5;
+ const G=k=>k.c>k.o,R=k=>k.c<k.o;
+ const ema=(a,p)=>{const k=2/(p+1);let e=a[0];return a.map((v,i)=>e=i?v*k+e*(1-k):v)};
+ const sma=(a,p)=>{let s=0;return a.map((v,i)=>{s+=v;if(i>=p)s-=a[i-p];return s/Math.min(i+1,p)})};
+ const once=f=>()=>f;
+ const defs=[
+  {short:'Pattern',name:'Pattern Agent',file:'1-2-3-Pattern-Quantitative-Trading-Strategy-with-EMAs-MACD-and-4th-Candle-Extension.md',strat:'1-2-3 Pattern · EMAs · MACD · 4th-candle extension',role:'Hunts the 1-2-3 reversal pattern and only acts when the trend and momentum agree.',rules:['Up candle, down candle, then a close above candle one','Fourth candle extends: closes above candle three','9 EMA above 20 EMA and MACD above its signal line','Sells are the exact mirror'],vault:true,
+   sig:once((x,i)=>{const C=x.C,a=C[i-3],b=C[i-2],c=C[i-1],d=C[i];
+    if(G(a)&&R(b)&&c.c>a.c&&d.c>c.c&&x.e9[i]>x.e20[i]&&x.m[i]>x.s[i])return 1;
+    if(R(a)&&G(b)&&c.c<a.c&&d.c<c.c&&x.e9[i]<x.e20[i]&&x.m[i]<x.s[i])return -1;return 0})},
+  {short:'Reversal',name:'Reversal Agent',file:'1-3-1-Red-Green-Candlestick-Reversal-Strategy.md',strat:'1-3-1 Red-Green Candlestick Reversal',role:'Reads short red and green candle sequences for signs that a move is turning.',rules:['One red candle, three green, then one red pullback','The pullback holds above where the sequence began','Enters long on the pullback close','Mirror sequence for shorts'],
+   sig:once((x,i)=>{const C=x.C,a=C[i-4],p=C[i];
+    if(R(a)&&G(C[i-3])&&G(C[i-2])&&G(C[i-1])&&R(p)&&p.c>a.o)return 1;
+    if(G(a)&&R(C[i-3])&&R(C[i-2])&&R(C[i-1])&&G(p)&&p.c<a.o)return -1;return 0})},
+  {short:'MA Cross',name:'MA Cross Agent',file:'1-Profit-Moving-Average-Cross-Strategy.md',strat:'1 Profit Moving Average Cross',role:'Follows the trend by trading crosses between a fast and a slow moving average.',rules:['Fast average crosses above the slow one: long','Fast average crosses below: short','One position at a time'],
+   sig:once((x,i)=>x.f[i]>x.sl[i]&&x.f[i-1]<=x.sl[i-1]?1:x.f[i]<x.sl[i]&&x.f[i-1]>=x.sl[i-1]?-1:0)},
+  {short:'Double Cross',name:'Trend Tracker Agent',file:'10EMA-Double-Cross-Trend-Tracking-Strategy.md',strat:'10 EMA Double Cross Trend Tracking',role:'Tracks the 10 EMA and only takes crosses that point the same way as the average.',rules:['Price closes back across the 10 EMA','The 10 EMA is sloping the same way','Ignores crosses against the slope'],
+   sig:once((x,i)=>{const C=x.C,e=x.e10;
+    if(C[i].c>e[i]&&C[i-1].c<=e[i-1]&&e[i]>e[i-3])return 1;
+    if(C[i].c<e[i]&&C[i-1].c>=e[i-1]&&e[i]<e[i-3])return -1;return 0})},
+  {short:'Dual Trend',name:'Dual Trend Agent',file:'10SMA-and-MACD-Dual-Trend-Following-Trading-Strategy.md',strat:'10 SMA and MACD Dual Trend Following',role:'Needs two trend checks to agree before it acts: price against the 10 SMA and a MACD cross.',rules:['Price above the 10 SMA','MACD crosses up through its signal line','Both reversed for shorts'],
+   sig:once((x,i)=>{const c=x.C[i].c,up=x.m[i]>x.s[i]&&x.m[i-1]<=x.s[i-1],dw=x.m[i]<x.s[i]&&x.m[i-1]>=x.s[i-1];
+    return c>x.s10[i]&&up?1:c<x.s10[i]&&dw?-1:0})},
+  {short:'123 + MACD',name:'Combo Agent',file:'123-Reversal-Moving-Average-Convergence-Divergence-Combination-Strategy.md',strat:'123 Reversal + MACD Combination',role:'Pairs a 123 reversal in closing prices with a MACD turn, and acts only when both fire together.',rules:['Two falling closes, then a higher close','MACD below zero and turning up','Mirror rules for shorts'],
+   sig:once((x,i)=>{const C=x.C;
+    if(C[i-2].c<C[i-3].c&&C[i-1].c<C[i-2].c&&C[i].c>C[i-1].c&&x.m[i]<0&&x.m[i]>x.s[i])return 1;
+    if(C[i-2].c>C[i-3].c&&C[i-1].c>C[i-2].c&&C[i].c<C[i-1].c&&x.m[i]>0&&x.m[i]<x.s[i])return -1;return 0})}
+ ];
+ const grid=document.getElementById('agent-grid'),logEl=document.getElementById('log'),btn=document.getElementById('rerun');
+ grid.innerHTML=defs.map((d,n)=>`<article class="agent${d.vault?' vault':''}">
+  <div class="ag-top mono"><span>Agent ${String(n+1).padStart(2,'0')}</span><span class="ag-status" id="st${n}"><i></i><span>Standing by</span></span></div>
+  <div><h3>${d.name}</h3><div class="ag-strat mono" style="margin-top:6px">${d.strat}</div></div>
+  <p>${d.role}</p>
+  <ul class="ag-rules">${d.rules.map(r=>`<li>${r}</li>`).join('')}</ul>
+  <canvas id="cv${n}" aria-label="${d.name} equity curve" role="img"></canvas>
+  <div class="stats"><div class="stat"><span class="mono">Net P&amp;L</span><b id="pl${n}">—</b></div><div class="stat"><span class="mono">Trades</span><b id="tr${n}">—</b></div><div class="stat"><span class="mono">Win rate</span><b id="wr${n}">—</b></div><div class="stat"><span class="mono">Max DD</span><b id="dd${n}">—</b></div></div>
+  <a class="src mono" style="font-size:.66rem;margin-top:0" href="${VAULT+d.file}" target="_blank" rel="noopener">Strategy file in the vault ↗</a>
+ </article>`).join('');
+ const fmt=v=>(v>0?'+':v<0?'−':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US');
+ const cls=v=>v>0?'pos':v<0?'neg':'';
+ let N=DEMO_N,real=null;
+ const noteEl=document.getElementById('data-note'),fileIn=document.getElementById('csv-in'),demoBtn=document.getElementById('use-demo');
+ function note(t,k){noteEl.textContent=t;noteEl.className='demo-note mono'+(k?' '+k:'')}
+ const sampleBtn=document.getElementById('sample-dl');
+ function makeSample(){
+  const q=x=>(Math.round(x*4)/4).toFixed(2),p2=n=>String(n).padStart(2,'0');
+  const lines=['time,open,high,low,close,volume'];let px=18000,drift=0,d=new Date(2024,0,2),made=0;
+  while(made<2000){const wd=d.getDay();
+   if(wd>0&&wd<6){for(let m=0;m<78&&made<2000;m++){
+    const mins=9*60+30+m*5;drift=drift*0.9+(Math.random()-0.5)*1.2;
+    const o=px,c=o+drift+(Math.random()-0.5)*14,h=Math.max(o,c)+Math.random()*6,l=Math.min(o,c)-Math.random()*6;px=c;
+    lines.push(d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(Math.floor(mins/60))+':'+p2(mins%60)+','+q(o)+','+q(h)+','+q(l)+','+q(c)+','+(2500+Math.floor(Math.random()*3000)));made++}}
+   d.setDate(d.getDate()+1)}
+  return lines.join('\n')}
+ if(sampleBtn)sampleBtn.addEventListener('click',()=>{
+  const txt=makeSample(),name='gaplab-sample-mnq-5min-TEST-DATA.csv';
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(txt);a.download=name;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();
+  setTimeout(()=>a.remove(),1000);
+  note('⇩ Sample file sent to your downloads. If nothing appeared, your browser or the preview blocked it: use "Run the sample now" instead.')});
+ function toDate(s){s=String(s).trim().replace(/^"|"$/g,'');if(!s)return null;
+  if(/^\d{9,13}(\.\d+)?$/.test(s)){const n=+s;return new Date(n<1e11?n*1000:n)}
+  let m=s.match(/^(\d{4})(\d{2})(\d{2})[ T]?(\d{2})(\d{2})(\d{2})?$/);
+  if(m)return new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0));
+  m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})[ T]*(\d{1,2})?:?(\d{2})?:?(\d{2})?\s*(AM|PM)?/i);
+  if(m){let h=+(m[4]||0);if(m[7]){const pm=/pm/i.test(m[7]);if(pm&&h<12)h+=12;if(!pm&&h===12)h=0}return new Date(+m[3],m[1]-1,+m[2],h,+(m[5]||0),+(m[6]||0))}
+  const d=new Date(s.replace(/^(\d{4})\.(\d{2})\.(\d{2})/,'$1-$2-$3'));return isNaN(d)?null:d}
+ function parse(txt){
+  const rows=txt.split(/\r?\n/).map(r=>r.trim()).filter(Boolean);if(rows.length<2)throw 'short';
+  const sep=[';','\t',','].find(s=>rows[0].split(s).length>=5)||',';
+  const sp=r=>r.split(sep).map(v=>v.trim().replace(/^"|"$/g,''));
+  const head=sp(rows[0]).map(h=>h.toLowerCase().replace(/[<>]/g,''));let start=1;
+  const find=(...k)=>head.findIndex(h=>k.some(w=>h===w||h.startsWith(w)));
+  let io=find('open'),ih=find('high'),il=find('low'),ic=find('close','last'),id=find('time','date','datetime','timestamp','dtyyyymmdd'),it=-1;
+  if(io<0||ih<0||il<0||ic<0){
+   const f=sp(rows[0]);if(f.length<5)throw 'cols';start=0;
+   if(f.length>=6&&!isNaN(parseFloat(f[5]))&&(f[1].includes(':')||/^\d{4,6}$/.test(f[1]))&&!f[0].includes(' ')){id=0;it=1;io=2;ih=3;il=4;ic=5}else{id=0;io=1;ih=2;il=3;ic=4}}
+  else{const dI=head.indexOf('date'),tI=head.indexOf('time');if(dI>=0&&tI>=0)  {id=dI;it=tI}}
+  const out=[];
+  for(let r=start;r<rows.length;r++){const c=sp(rows[r]);
+   const o=parseFloat(c[io]),h=parseFloat(c[ih]),l=parseFloat(c[il]),cl=parseFloat(c[ic]);
+   if([o,h,l,cl].some(isNaN))continue;
+   let tv=it>=0?c[id]+' '+(/^\d{4,6}$/.test(c[it])?c[it].padStart(6,'0').replace(/(\d{2})(\d{2})(\d{2})/,'$1:$2:$3'):c[it]):c[id];
+   if(it>=0&&/^\d{8} /.test(tv))tv=tv.replace(/^(\d{4})(\d{2})(\d{2})/,'$1-$2-$3');
+   out.push({o,h:Math.max(h,o,cl),l:Math.min(l,o,cl),c:cl,t:id>=0?toDate(tv):null})}
+  if(out.length<60)throw 'short';
+  if(out[0].t&&out[out.length-1].t&&out[0].t>out[out.length-1].t)out.reverse();
+  return out.slice(-300000)}
+ const fmtT=d=>d&&!isNaN(d)?d.toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}):'';
+ const fmtD=d=>d&&!isNaN(d)?d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+ fileIn.addEventListener('change',()=>{const f=fileIn.files[0];if(!f)return;
+  if(running){note('⏳ Wait for the current run to finish, then upload again','bad');fileIn.value='';return}
+  note('⏳ Reading '+f.name+'…');const rd=new FileReader();
+  rd.onload=()=>{try{const data=parse(String(rd.result));real=data;demoBtn.hidden=false;
+    const a=fmtD(real[0].t),b=fmtD(real[real.length-1].t);
+    note('✓ Real candles: '+real.length.toLocaleString('en-US')+' bars'+(a&&b?' · '+a+' to '+b:'')+' · '+f.name,'real');run()}
+   catch(e){note(e==='short'?'✕ That file has too few candles. Upload at least 60.':'✕ Couldn\'t read that file. It needs date/time, open, high, low and close columns.','bad')}
+   fileIn.value=''};
+  rd.onerror=()=>note('✕ Couldn\'t open that file. Try exporting it again as CSV.','bad');
+  rd.readAsText(f)});
+ const sampleRun=document.getElementById('sample-run');
+ if(sampleRun)sampleRun.addEventListener('click',()=>{
+  if(running){note('⏳ Wait for the current run to finish, then try again','bad');return}
+  try{real=parse(makeSample());demoBtn.hidden=false;
+   const a=fmtD(real[0].t),b=fmtD(real[real.length-1].t);
+   note('✓ Sample test file loaded: '+real.length.toLocaleString('en-US')+' bars · '+a+' to '+b+' · made-up prices, for testing only','real');run()}
+  catch(e){note('✕ Couldn\'t load the sample. Please try again.','bad')}});
+ demoBtn.addEventListener('click',()=>{if(running)return;real=null;demoBtn.hidden=true;note('⚠ Demo run on simulated candles, not real results');run()});
+ function gen(){let last=21000,drift=0;const out=[];for(let i=0;i<DEMO_N;i++){drift+=rnd()*.5;drift*=.94;const o=last,vol=5+Math.random()*9,c=o+rnd()*vol+drift*1.1;out.push({o,c,h:Math.max(o,c)+Math.random()*vol*.6,l:Math.min(o,c)-Math.random()*vol*.6});last=c}return out}
+ function test(C,x,sig){
+  const curve=new Array(N).fill(0),dd=new Array(N).fill(0),trades=[];let pos=null,eq=0,peak=0,md=0;
+  for(let i=30;i<N;i++){const k=C[i];
+   if(pos){let e=null;
+    if(pos.d>0){if(k.l<=pos.e-STOP)e=-STOP;else if(k.h>=pos.e+TGT)e=TGT}
+    else{if(k.h>=pos.e+STOP)e=-STOP;else if(k.l<=pos.e-TGT)e=TGT}
+    if(e===null&&i-pos.i>=HOLD)e=(k.c-pos.e)*pos.d;
+    if(e!==null){eq+=e;trades.push({i,d:pos.d,p:e});pos=null}}
+   if(!pos){const d=sig(x,i);if(d)pos={d,e:k.c,i}}
+   peak=Math.max(peak,eq);md=Math.max(md,peak-eq);curve[i]=eq;dd[i]=md}
+  let lo=0,hi=0;curve.forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v)});
+  return {curve,dd,trades,lo,hi};
+ }
+ let res=null,lastIdx=0,running=false,started=false,feed=[];
+ function draw(n,idx){
+  const cv=document.getElementById('cv'+n),r=res[n],dpr=Math.min(devicePixelRatio||1,2),W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
+  cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  const pad=(r.hi-r.lo)*.12+4,lo=r.lo-pad,hi=r.hi+pad,y=v=>H-8-(v-lo)/(hi-lo)*(H-16),X=j=>j/(N-1)*W;
+  c.strokeStyle='#2a3440';c.setLineDash([3,4]);c.beginPath();c.moveTo(0,y(0));c.lineTo(W,y(0));c.stroke();c.setLineDash([]);
+  const eq=r.curve[idx],col=eq>=0?'#22e39a':'#ff5a72';
+  const stp=Math.max(1,Math.floor(N/700));c.beginPath();c.moveTo(0,y(0));for(let j=0;j<=idx;j+=stp)c.lineTo(X(j),y(r.curve[j]));c.lineTo(X(idx),y(eq));
+  c.strokeStyle=col;c.lineWidth=1.8;c.stroke();
+  c.lineTo(X(idx),y(0));c.closePath();c.fillStyle=col+'1f';c.fill();
+  c.fillStyle=col;c.beginPath();c.arc(X(idx),y(eq),3.5,0,7);c.fill();
+ }
+ function update(idx,done){
+  lastIdx=idx;let tot=0,cnt=0,best=-1e9,lead='—';
+  res.forEach((r,n)=>{
+   const tr=r.trades.filter(t=>t.i<=idx),w=tr.filter(t=>t.p>0).length,pl=r.curve[idx]*PT;
+   const pe=document.getElementById('pl'+n);pe.textContent=fmt(pl);pe.className=cls(pl);
+   document.getElementById('tr'+n).textContent=tr.length;
+   document.getElementById('wr'+n).textContent=tr.length?Math.round(w/tr.length*100)+'%':'—';
+   document.getElementById('dd'+n).textContent=r.dd[idx]?'−$'+Math.round(r.dd[idx]*PT).toLocaleString('en-US'):'$0';
+   const st=document.getElementById('st'+n);st.classList.toggle('done',done);st.lastElementChild.textContent=done?'Reported':'Backtesting '+Math.round(idx/(N-1)*100)+'%';
+   draw(n,idx);tot+=pl;cnt+=tr.length;if(pl>best){best=pl;lead=defs[n].short}
+  });
+  const sp=document.getElementById('sum-pnl');sp.textContent=fmt(tot);sp.className=cls(tot);
+  document.getElementById('sum-lead').textContent=lead;document.getElementById('sum-trades').textContent=cnt;
+ }
+ function line(t){const a=defs[t.n],li=document.createElement('li');
+  li.innerHTML=`<span class="t">${real&&real[t.i].t?fmtT(real[t.i].t):'Bar '+t.i}</span><span>${a.short} · ${t.d>0?'Long':'Short'}</span><b class="${cls(t.p)}">${t.p>0?'+':'−'}${Math.abs(t.p).toFixed(1)} pts · ${fmt(t.p*PT)}</b>`;
+  logEl.prepend(li);while(logEl.children.length>9)logEl.lastElementChild.remove()}
+ function run(){
+  if(running)return;running=true;btn.disabled=true;btn.style.opacity=.6;
+  const C=real||gen();N=C.length;const cl=C.map(k=>k.c),m12=ema(cl,12),m26=ema(cl,26),m=m12.map((v,i)=>v-m26[i]);
+  const x={C,e9:ema(cl,9),e20:ema(cl,20),e10:ema(cl,10),s10:sma(cl,10),f:sma(cl,10),sl:sma(cl,30),m,s:ema(m,9)};
+  res=defs.map(d=>test(C,x,d.sig()));
+  feed=[];res.forEach((r,n)=>r.trades.forEach(t=>feed.push({...t,n})));feed.sort((a,b)=>a.i-b.i);
+  logEl.innerHTML='';let fp=0;
+  const finish=()=>{update(N-1,true);running=false;btn.disabled=false;btn.style.opacity=1;
+   const li=document.createElement('li');li.innerHTML=`<span class="t">End</span><span>All agents filed their reports</span><b class="pos">✓</b>`;logEl.prepend(li)};
+  if(reduce){feed.slice(-8).forEach(line);finish();return}
+  const t0=performance.now(),dur=4200;
+  (function fr(t){const f=Math.min(1,(t-t0)/dur),idx=Math.floor(f*(N-1));
+   while(fp<feed.length&&feed[fp].i<=idx)line(feed[fp++]);
+   if(f<1){update(idx,false);requestAnimationFrame(fr)}else finish()})(t0);
+ }
+ btn.addEventListener('click',run);
+ addEventListener('resize',()=>{if(res)res.forEach((r,n)=>draw(n,lastIdx))});
+ return {data:()=>real,parse,makeSample,fmtT,show(){if(!started){started=true;requestAnimationFrame(run)}else if(res)res.forEach((r,n)=>draw(n,lastIdx))}};
+})();
+
+// practice replay
+const Replay=(function(){
+ const STOP=20,TGT=30,PT=2,VIEW=90,$=id=>document.getElementById(id),cv=$('rp-cv'),logEl=$('rp-log'),jump=$('rp-jump');
+ let C=[],I={},idx=0,pos=null,marks=[],trades=[],realized=0,timer=null,started=false,startAt=60;
+ const rnd=()=>Math.random()+Math.random()+Math.random()-1.5;
+ const ema=(a,n)=>{const k=2/(n+1),o=[];a.forEach((v,i)=>o.push(i?v*k+o[i-1]*(1-k):v));return o};
+ const money=v=>(v>=0?'+$':'−$')+Math.abs(Math.round(v)).toLocaleString('en-US');
+ const when=i=>C[i]&&C[i].t?Desk.fmtT(C[i].t):'Bar '+i;
+ const on={e9:true,e20:true,s50:false,s200:false,bb:false,fvg:false,rsi:false,macd:false};
+ const OV=[{k:'e9',col:'#ffc24b',lab:'EMA 9'},{k:'e20',col:'#7aa2c8',lab:'EMA 20'},{k:'s50',col:'#ff9f5a',lab:'SMA 50'},{k:'s200',col:'#e8edf3',lab:'SMA 200'}],BBC='#5ec8e6';
+ const sma=(a,n)=>{const o=[];let s=0;a.forEach((v,i)=>{s+=v;if(i>=n)s-=a[i-n];o.push(i>=n-1?s/n:null)});return o};
+ function rsi(a,n){const o=[null];let g=0,l=0;for(let i=1;i<a.length;i++){const d=a[i]-a[i-1],up=Math.max(d,0),dn=Math.max(-d,0);
+  if(i<=n){g+=up/n;l+=dn/n;o.push(i===n?(l?100-100/(1+g/l):100):null)}else{g=(g*(n-1)+up)/n;l=(l*(n-1)+dn)/n;o.push(l?100-100/(1+g/l):100)}}return o}
+ function calc(cl){const m12=ema(cl,12),m26=ema(cl,26),m=m12.map((v,i)=>v-m26[i]),sg=ema(m,9),mid=sma(cl,20),up=[],dn=[];
+  mid.forEach((v,i)=>{if(v===null){up.push(null);dn.push(null);return}let s=0;for(let j=i-19;j<=i;j++)s+=(cl[j]-v)**2;const sd=Math.sqrt(s/20);up.push(v+2*sd);dn.push(v-2*sd)});
+  return{e9:ema(cl,9),e20:ema(cl,20),s50:sma(cl,50),s200:sma(cl,200),bbu:up,bbl:dn,rsi:rsi(cl,14),macd:m,sig:sg,hist:m.map((v,i)=>v-sg[i])}}
+ function note(t,k){const n=$('rp-note');n.textContent=t;n.className='demo-note mono'+(k?' '+k:'')}
+ function gen(){let last=21000,drift=0;const out=[];for(let i=0;i<1200;i++){drift+=rnd()*.5;drift*=.94;const o=last,vol=5+Math.random()*9,c=o+rnd()*vol+drift*1.1;out.push({o,c,h:Math.max(o,c)+Math.random()*vol*.6,l:Math.min(o,c)-Math.random()*vol*.6,t:null});last=c}return out}
+ function load(data,label,kind){
+  pause();C=data;I=calc(C.map(k=>k.c));
+  jump.min=Math.min(30,C.length-2);jump.max=C.length-2;startAt=Math.min(60,C.length-2);
+  reset(startAt);note(label,kind)}
+ function reset(at){pause();pos=null;marks=[];trades=[];realized=0;idx=at;jump.value=idx;
+  logEl.innerHTML='<li class="empty">No practice trades yet. Press Buy or Sell when you see a setup.</li>';render()}
+ function check(){if(!pos)return;const k=C[idx];let p=null;
+  if(pos.d>0){if(k.l<=pos.e-STOP)p=-STOP;else if(k.h>=pos.e+TGT)p=TGT}
+  else{if(k.h>=pos.e+STOP)p=-STOP;else if(k.l<=pos.e-TGT)p=TGT}
+  if(p!==null)exit(p,p>0?'Target hit':'Stopped out')}
+ function step(){if(idx>=C.length-1){pause();note('✓ End of the data reached. Restart or jump to another point.','real');return false}
+  idx++;jump.value=idx;check();render();return true}
+ function enter(d){if(pos||!C.length)return;pos={d,e:C[idx].c,i:idx};marks.push({i:idx,d,o:'in'});render()}
+ function exit(p,why){realized+=p;trades.push(p);marks.push({i:idx,d:pos.d,o:'out'});
+  const li=document.createElement('li');
+  li.innerHTML=`<span class="t">${when(pos.i)} → ${when(idx)}</span><span>${pos.d>0?'Long':'Short'} · ${why}</span><b class="${p>=0?'pos':'neg'}">${p>=0?'+':'−'}${Math.abs(p).toFixed(2)} pts · ${money(p*PT)}</b>`;
+  const em=logEl.querySelector('.empty');if(em)em.remove();logEl.prepend(li);while(logEl.children.length>8)logEl.lastElementChild.remove();pos=null}
+ function flat(){if(!pos)return;exit((C[idx].c-pos.e)*pos.d,'Closed by you');render()}
+ function play(){if(timer){pause();return}if(!C.length||idx>=C.length-1)return;
+  timer=setInterval(()=>{if(!step())pause()},+$('rp-speed').value);$('rp-play').textContent='❚❚ Pause'}
+ function pause(){clearInterval(timer);timer=null;const b=$('rp-play');if(b)b.textContent='▶ Play'}
+ function render(){
+  if(!C.length)return;const k=C[idx];
+  $('rp-time').textContent=when(idx);$('rp-price').textContent=k.c.toFixed(2);
+  const o=$('rp-open');if(pos){const v=(k.c-pos.e)*pos.d*PT;o.textContent=(pos.d>0?'L ':'S ')+money(v);o.className=v>=0?'pos':'neg'}else{o.textContent='Flat';o.className=''}
+  const r=$('rp-real');r.textContent=trades.length?money(realized*PT):'$0';r.className=realized>0?'pos':realized<0?'neg':'';
+  $('rp-trades').textContent=trades.length;
+  $('rp-win').textContent=trades.length?Math.round(trades.filter(p=>p>0).length/trades.length*100)+'%':'—';
+  $('rp-buy').disabled=$('rp-sell').disabled=!!pos;$('rp-flat').disabled=!pos;
+  draw()}
+ function draw(){
+  const dpr=Math.min(devicePixelRatio||1,2),W=cv.clientWidth;if(!W)return;
+  const panes=['rsi','macd'].filter(k=>on[k]),base=innerWidth<=560?260:innerWidth<=900?320:420,PANE=96;
+  cv.style.height=(base+panes.length*PANE)+'px';const H=cv.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  const s=Math.max(0,idx-VIEW+1),PW=W-62,cw=PW/VIEW;let lo=1e12,hi=-1e12;
+  const ovs=OV.filter(o=>on[o.k]).map(o=>I[o.k]);if(on.bb)ovs.push(I.bbu,I.bbl);
+  for(let j=s;j<=idx;j++){lo=Math.min(lo,C[j].l);hi=Math.max(hi,C[j].h);ovs.forEach(a=>{const v=a[j];if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}})}
+  const path=(a,col,yf,w)=>{c.strokeStyle=col;c.lineWidth=w||1.4;c.beginPath();let st=false;for(let j=s;j<=idx;j++){const v=a[j];if(v==null){st=false;continue}st?c.lineTo(X(j),yf(v)):c.moveTo(X(j),yf(v));st=true}c.stroke()};
+  if(pos){lo=Math.min(lo,pos.e-(pos.d>0?STOP:TGT));hi=Math.max(hi,pos.e+(pos.d>0?TGT:STOP))}
+  const pad=(hi-lo)*.08+1;lo-=pad;hi+=pad;const y=v=>12+(hi-v)/(hi-lo)*(base-24),X=j=>(j-s)*cw+cw/2;
+  c.font='10px "JetBrains Mono",monospace';c.textAlign='left';c.textBaseline='middle';
+  for(let g=0;g<=4;g++){const v=lo+(hi-lo)*g/4,yy=y(v);c.strokeStyle='#1a222c';c.beginPath();c.moveTo(0,yy);c.lineTo(PW,yy);c.stroke();c.fillStyle='#7f8c9b';c.fillText(v.toFixed(2),PW+6,yy)}
+  if(on.fvg){for(let j=Math.max(2,s-150);j<=idx;j++){const a=C[j-2],k=C[j];let top,bot,bull;
+    if(k.l>a.h){bot=a.h;top=k.l;bull=true}else if(k.h<a.l){top=a.l;bot=k.h;bull=false}else continue;
+    let end=idx,filled=false;for(let m=j+1;m<=idx;m++){if(bull?C[m].l<=bot:C[m].h>=top){end=m;filled=true;break}}
+    if(end<s)continue;const x0=X(Math.max(j-1,s))-cw/2,x1=filled?X(end)+cw/2:PW,yt=y(top),h=Math.max(1,y(bot)-yt),rgb=bull?'34,227,154':'255,90,114';
+    c.fillStyle='rgba('+rgb+','+(filled?.06:.16)+')';c.fillRect(x0,yt,x1-x0,h);
+    if(!filled){c.strokeStyle='rgba('+rgb+',.55)';c.lineWidth=1;c.strokeRect(x0+.5,yt+.5,x1-x0-1,Math.max(0,h-1))}}}
+  for(let j=s;j<=idx;j++){const k=C[j],up=k.c>=k.o,col=up?'#22e39a':'#ff5a72',x=X(j);
+   c.strokeStyle=col;c.lineWidth=1;c.beginPath();c.moveTo(x,y(k.h));c.lineTo(x,y(k.l));c.stroke();
+   const bw=Math.max(1,cw*.62),t=y(Math.max(k.o,k.c)),b=y(Math.min(k.o,k.c));c.fillStyle=col;c.fillRect(x-bw/2,t,bw,Math.max(1,b-t))}
+  if(on.bb){c.fillStyle='rgba(94,200,230,.07)';c.beginPath();let st=false,first=-1;for(let j=s;j<=idx;j++){const v=I.bbu[j];if(v==null)continue;if(first<0)first=j;st?c.lineTo(X(j),y(v)):c.moveTo(X(j),y(v));st=true}
+   if(first>=0){for(let j=idx;j>=first;j--)c.lineTo(X(j),y(I.bbl[j]));c.closePath();c.fill()}
+   path(I.bbu,BBC,y,1);path(I.bbl,BBC,y,1)}
+  OV.forEach(o=>{if(on[o.k])path(I[o.k],o.col,y)});
+  if(pos){[[pos.e,'#e8edf2','Entry'],[pos.e+(pos.d>0?-STOP:STOP),'#ff5a72','Stop'],[pos.e+(pos.d>0?TGT:-TGT),'#22e39a','Target']].forEach(([v,col,l])=>{
+   c.strokeStyle=col;c.setLineDash([4,4]);c.beginPath();c.moveTo(0,y(v));c.lineTo(PW,y(v));c.stroke();c.setLineDash([]);c.fillStyle=col;c.fillText(l,6,y(v)-8)})}
+  marks.forEach(m=>{if(m.i<s)return;const x=X(m.i),k=C[m.i];
+   if(m.o==='in'){c.fillStyle=m.d>0?'#22e39a':'#ff5a72';const yy=m.d>0?y(k.l)+8:y(k.h)-8,dir=m.d>0?1:-1;c.beginPath();c.moveTo(x,yy);c.lineTo(x-5,yy+8*dir);c.lineTo(x+5,yy+8*dir);c.closePath();c.fill()}
+   else{c.fillStyle='#ffc24b';c.beginPath();c.arc(x,y(k.c),4,0,7);c.fill()}});
+  const ly=y(C[idx].c);c.fillStyle='#ffc24b';c.fillRect(PW+2,ly-9,58,18);c.fillStyle='#05070a';c.fillText(C[idx].c.toFixed(2),PW+6,ly);
+  let lx=6;OV.filter(o=>on[o.k]).map(o=>[o.lab,o.col]).concat(on.bb?[['BB 20 · 2',BBC]]:[]).concat(on.fvg?[['FVG',"#22e39a"]]:[]).forEach(([lab,col])=>{c.fillStyle=col;c.fillText(lab,lx,12);lx+=c.measureText(lab).width+12});
+  panes.forEach((k,p)=>{const top=base+p*PANE+14,ph=PANE-22;
+   c.strokeStyle='#1a222c';c.beginPath();c.moveTo(0,base+p*PANE+2);c.lineTo(W,base+p*PANE+2);c.stroke();
+   let a=0,b=100;if(k==='macd'){let mx=1e-6;for(let j=s;j<=idx;j++)[I.macd[j],I.sig[j],I.hist[j]].forEach(q=>mx=Math.max(mx,Math.abs(q)));a=-mx*1.1;b=mx*1.1}
+   const yy=v=>top+(b-v)/(b-a)*ph;
+   if(k==='rsi'){[70,30].forEach(l=>{c.strokeStyle='#2a3440';c.setLineDash([3,4]);c.beginPath();c.moveTo(0,yy(l));c.lineTo(PW,yy(l));c.stroke();c.setLineDash([]);c.fillStyle='#7f8c9b';c.fillText(String(l),PW+6,yy(l))});
+    path(I.rsi,'#c792ea',yy);const v=I.rsi[idx];c.fillStyle='#c792ea';c.fillText('RSI 14'+(v!=null?'  '+v.toFixed(1):''),6,top-4)}
+   else{c.strokeStyle='#2a3440';c.beginPath();c.moveTo(0,yy(0));c.lineTo(PW,yy(0));c.stroke();const bw=Math.max(1,cw*.62);
+    for(let j=s;j<=idx;j++){const h=I.hist[j],y0=yy(0),y1=yy(h);c.fillStyle=h>=0?'rgba(34,227,154,.55)':'rgba(255,90,114,.55)';c.fillRect(X(j)-bw/2,Math.min(y0,y1),bw,Math.max(1,Math.abs(y1-y0)))}
+    path(I.macd,'#7aa2c8',yy);path(I.sig,'#ffc24b',yy);c.fillStyle='#7aa2c8';c.fillText('MACD 12 26 9  '+I.macd[idx].toFixed(2),6,top-4);c.fillStyle='#ffc24b';c.fillText('Signal',150,top-4)}});
+ }
+ document.querySelectorAll('#rp-ind button').forEach(bt=>bt.addEventListener('click',()=>{const k=bt.dataset.ind;on[k]=!on[k];bt.setAttribute('aria-pressed',String(on[k]));if(C.length)draw()}));
+ $('rp-play').addEventListener('click',play);
+ $('rp-step').addEventListener('click',()=>{pause();step()});
+ $('rp-restart').addEventListener('click',()=>reset(startAt));
+ $('rp-speed').addEventListener('change',()=>{if(timer){pause();play()}});
+ jump.addEventListener('input',()=>{startAt=+jump.value;reset(startAt)});
+ $('rp-buy').addEventListener('click',()=>enter(1));
+ $('rp-sell').addEventListener('click',()=>enter(-1));
+ $('rp-flat').addEventListener('click',flat);
+ const range=d=>{const a=d[0].t?Desk.fmtT(d[0].t):'',b=d[d.length-1].t?Desk.fmtT(d[d.length-1].t):'';return a&&b?' · '+a+' to '+b:''};
+ $('rp-sample').addEventListener('click',()=>{try{const d=Desk.parse(Desk.makeSample());load(d,'✓ Sample test candles: '+d.length.toLocaleString('en-US')+' bars'+range(d)+' · made-up prices, for testing only','real')}catch(e){note('✕ Couldn\'t load the sample. Please try again.','bad')}});
+ $('rp-practice').addEventListener('click',()=>load(gen(),'⚠ Practice candles, made-up prices'));
+ $('rp-desk').addEventListener('click',()=>{const d=Desk.data();if(d)load(d,'✓ Using the Agents page candles: '+d.length.toLocaleString('en-US')+' bars'+range(d),'real');else note('✕ No candles are loaded on the Agents page yet. Upload a file here instead.','bad')});
+ const fileIn=$('rp-csv');
+ fileIn.addEventListener('change',()=>{const f=fileIn.files[0];if(!f)return;note('⏳ Reading '+f.name+'…');const rd=new FileReader();
+  rd.onload=()=>{try{const d=Desk.parse(String(rd.result));load(d,'✓ Real candles: '+d.length.toLocaleString('en-US')+' bars'+range(d)+' · '+f.name,'real')}
+   catch(e){note(e==='short'?'✕ That file has too few candles. Upload at least 60.':'✕ Couldn\'t read that file. It needs date/time, open, high, low and close columns.','bad')}
+   fileIn.value=''};
+  rd.onerror=()=>note('✕ Couldn\'t open that file. Try exporting it again as CSV.','bad');rd.readAsText(f)});
+ document.addEventListener('keydown',e=>{
+  if(document.getElementById('replay').hidden||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(/^(INPUT|SELECT|TEXTAREA|BUTTON|LABEL|A)$/.test(e.target.tagName))return;
+  const k=e.key.toLowerCase();
+  if(k===' '){e.preventDefault();play()}else if(k==='arrowright'){e.preventDefault();pause();step()}
+  else if(k==='b')enter(1);else if(k==='s')enter(-1);else if(k==='x')flat()});
+ addEventListener('resize',()=>{if(started)draw()});
+ return {show(){if(!started){started=true;const d=Desk.data();if(d)load(d,'✓ Using the Agents page candles: '+d.length.toLocaleString('en-US')+' bars'+range(d),'real');else load(gen(),'⚠ Practice candles, made-up prices')}else render()},pause};
+})();
+
+// tabs: home, agents and replay
+(function(){
+ const home=document.getElementById('top'),ag=document.getElementById('agents'),rp=document.getElementById('replay'),navA=document.getElementById('nav-agents'),navR=document.getElementById('nav-replay');
+ function route(h){
+  if(typeof h!=='string'){try{h=decodeURIComponent(location.hash.slice(1))}catch(e){h=''}}
+  const el=h?document.getElementById(h):null;let v=home;
+  if(el){if(ag.contains(el))v=ag;else if(rp.contains(el))v=rp}
+  [home,ag,rp].forEach(m=>m.hidden=m!==v);navA.classList.toggle('active',v===ag);navR.classList.toggle('active',v===rp);
+  if(v!==rp)try{Replay.pause()}catch(e){}
+  if(v===ag){if(el===ag)scrollTo(0,0);else el.scrollIntoView();try{Desk.show()}catch(e){}}
+  else if(v===rp){if(el===rp)scrollTo(0,0);else el.scrollIntoView();try{Replay.show()}catch(e){}}
+  else{dispatchEvent(new Event('resize'));if(el&&el!==home)el.scrollIntoView();else scrollTo(0,0)}
+ }
+ document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;
+  const h=a.getAttribute('href').slice(1);
+  if(h&&!document.getElementById(h))return;
+  e.preventDefault();
+  try{history.pushState(null,'','#'+h)}catch(err){}
+  route(h);
+  const nav=document.querySelector('.links.open');if(nav)nav.classList.remove('open');
+ });
+ addEventListener('hashchange',()=>route());addEventListener('popstate',()=>route());route();
+})();
+
+// form
+document.getElementById('form').addEventListener('submit',e=>{
+ e.preventDefault();
+ const f=e.target,n=f.name.value.trim(),em=f.email.value.trim(),fo=f.focus.value;let ok=true;
+ const set=(id,m)=>{document.getElementById(id).textContent=m;if(m)ok=false};
+ set('e-name',n?'':'Please add your name.');
+ set('e-email',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)?'':'Please enter a valid email.');
+ set('e-focus',fo?'':'Please choose what to research first.');
+ if(ok){f.style.display='none';document.getElementById('ok').style.display='block'}
+});
+</script>
+</body>
+</html>
