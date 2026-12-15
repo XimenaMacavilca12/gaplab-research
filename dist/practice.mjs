@@ -28,7 +28,7 @@ const overlays = new Set();
 
 export function practicePage() {
   return `<div class="page-title"><div><h1>Market replay</h1><p>Pick a direction before the next five historical MNQ candles appear.</p></div></div>
-  <div class="savebar"><button class="button small" id="myRounds">Account &amp; history</button><a href="/integrated-build.html">Review 3 · Integrated Build</a></div><div class="practice-layout">
+  <div class="savebar"><button class="button small" id="myRounds">Account &amp; history</button></div><div class="practice-layout">
     <section class="panel practice-board" aria-labelledby="practice-chart-title">
       <div class="practice-heading"><div><h2 id="practice-chart-title">MNQ · 1 minute</h2><p id="practice-time">Loading historical candles…</p></div><span id="practice-score">0 / 0 correct</span></div>
       <div class="practice-active" id="practice-active" aria-label="Active indicators"></div>
@@ -40,7 +40,7 @@ export function practicePage() {
         <label>Replay speed <select id="practice-speed"><option value="900">Slow</option><option value="500">Normal</option><option value="180">Fast</option></select></label>
       </div>
       <p id="practice-status" role="status"></p>
-      <div class="savebar"><button hidden class="button primary" id="saveRound">Save round</button><span role="status" id="saveNote"></span></div><details class="practice-data"><summary>Data and scoring</summary><p>Historical MNQ=F one-minute bars from Gaplab’s saved <a href="time-study/source-manifest.json">Yahoo Finance data snapshot</a>. Rounds use complete New York regular sessions. Up or down is the fifth revealed candle’s close versus the close when you guessed. Equal closes are ties. This browser session tracks directional accuracy.</p></details>
+      <div class="savebar"><button hidden class="button primary" id="saveRound">Save round</button><span role="status" id="saveNote"></span><button class="button small" id="viewSaved" hidden>View saved round</button></div><details class="practice-data"><summary>Data and scoring</summary><p>Historical MNQ=F one-minute bars from Gaplab’s saved <a href="time-study/source-manifest.json">Yahoo Finance data snapshot</a>. Rounds use complete New York regular sessions. Up or down is the fifth revealed candle’s close versus the close when you guessed. Equal closes are ties. This browser session tracks directional accuracy.</p></details>
     </section>
     <div class="practice-sidebar">
       <section class="panel" aria-labelledby="practice-indicators-title">
@@ -136,6 +136,7 @@ function refresh() {
   }
   if (status.textContent !== message) status.textContent = message;
   const save=el('saveRound');
+  el('viewSaved').hidden=!round.saved||round.owner!==owner();
   save.hidden=!round.result||!round.owner||round.owner!==owner()||!!round.saved;
   el('saveNote').textContent=round.note||(round.saved?'Saved to private history.':!owner()?'Sign in before predicting to save your result.':round.guess&&round.owner!==owner()?'Start a new round to save.':'');
   drawChart();
@@ -146,6 +147,7 @@ export function unbindPractice() {
 }
 
 export function bindPractice() {
+  el('viewSaved').onclick=()=>el('accountOpen').click();
   el('myRounds').onclick=()=>el('accountOpen').click();
   el('saveRound').onclick=async e=>{
     const selected=round,btn=e.currentTarget;

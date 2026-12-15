@@ -40,7 +40,7 @@ function login(create=false){
  <button class="button primary">${label}</button></form>
  <button class="button" id="switchMode">${create?'Back to sign in':'Create account'}</button>`);
  by('switchMode').onclick=()=>login(!create);
- form('loginForm',create?'register':'login',async data=>{change(data.user);box.close();location.hash='practice';if(by('saveNote'))by('saveNote').textContent='Signed in. Start a fresh round to save a prediction.'});
+ form('loginForm',create?'register':'login',async data=>{change(data.user);if(!create){await historyView();return;}box.close();location.hash='practice';if(by('saveNote'))by('saveNote').textContent='Signed in. Start a fresh round to save a prediction.'});
 }
 function settings(){
  frame('Account settings',`<form id="rename"><label>Display name<input name="name" maxlength="30" required></label><button class="button">Update name</button></form>
@@ -61,7 +61,7 @@ async function historyView(start=0){
  const {wins,losses,total}=stats;
  frame(user.name+' · Private history',`<div class="accountbar"><button class="button" id="replayNow">Practice replay</button><button class="button" id="settings">Settings</button><button class="button" id="logout">Sign out</button></div>
  <div class="statstrip"><strong>${wins+losses?Math.round(100*wins/(wins+losses))+'%':'—'} accuracy</strong> · Wins ${wins} · Losses ${losses} · Ties ${total-wins-losses}</div>
- <p>Five-candle moves · ties excluded from accuracy. Only saved replay rounds appear here.</p><div id="roundList"></div>
+ <p>Five-candle moves · ties excluded from accuracy. Newest saved round first.</p><div id="roundList"></div>
  <div class="accountbar"><button id="newer" class="button">Newer</button><button id="older" class="button">Older</button></div>`);
  by('replayNow').onclick=()=>{box.close();location.hash='practice'};
  by('settings').onclick=settings;
@@ -71,7 +71,7 @@ async function historyView(start=0){
  if(!rows.length)by('roundList').textContent='No saved rounds yet. Predict up or down and select Save round after the reveal.';
  for(const row of rows){
  const item=document.createElement('div');item.className='savedItem';
- const head=document.createElement('strong');head.textContent=row.outcome.toUpperCase()+' · Predicted '+row.guess+' · '+row.start+' → '+row.finish;
+ const head=document.createElement('strong');head.textContent=(!offset&&row===rows[0]?'Latest · ':'')+row.outcome.toUpperCase()+' · Predicted '+row.guess+' · '+row.start+' → '+row.finish;
  const desc=document.createElement('div');desc.textContent=row.strategy+' · Saved '+new Date(row.stamp).toLocaleString();
  item.append(head,desc);by('roundList').append(item);
  }

@@ -1,5 +1,7 @@
 # Gaplab — Futures Research
 
+[Review 4 — Improve and Hand Off](https://gaplab-mnq-research.creamcedar20.chatgpt.site/integrated-build.html#improve-and-hand-off) · Returning users now open private history directly. A classmate retry is pending. Run the full checks with Node 24 using `npm run check` and `npm test`.
+
 ## Review 3 — Integrated Build
 
 [Open the review](https://gaplab-mnq-research.creamcedar20.chatgpt.site/integrated-build.html) · [Practice replay](https://gaplab-mnq-research.creamcedar20.chatgpt.site/#practice) · [Account checks](tests/account.test.mjs)
