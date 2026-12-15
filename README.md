@@ -1,6 +1,8 @@
 # Gaplab — Futures Research
 
-[Website](https://gaplab-mnq-research.creamcedar20.chatgpt.site) · [Report an issue](https://github.com/XimenaMacavilca12/gaplab-research/issues/new/choose) · [Contributing](CONTRIBUTING.md)
+[Final website](https://claude.ai/artifact/B1x4aqKP2giVQ4Uxp25t8J) · [Website](https://gaplab-mnq-research.creamcedar20.chatgpt.site) · [Report an issue](https://github.com/XimenaMacavilca12/gaplab-research/issues/new/choose) · [Contributing](CONTRIBUTING.md)
+
+**Final website:** the finished Gaplab site is at <https://claude.ai/artifact/B1x4aqKP2giVQ4Uxp25t8J>. The earlier Website link stays as the research version.
 
 A research workspace for comparing MNQ futures strategies with historical data, clear trading rules, and reproducible backtests.
 
