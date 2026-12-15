@@ -1,5 +1,13 @@
 # Gaplab — Futures Research
 
+## Review 3 — Integrated Build
+
+[Open the review](https://gaplab-mnq-research.creamcedar20.chatgpt.site/integrated-build.html) · [Practice replay](https://gaplab-mnq-research.creamcedar20.chatgpt.site/#practice) · [Account checks](tests/account.test.mjs)
+
+The hosted replay now saves five-candle predictions in a server database. Sign in before predicting. Select Save round after the reveal, sign out, then sign back in and check My history. Settings supports a display name and password change. Browser research notes are separate. Earlier plan sections describe the original scope.
+
+Use Node 24 from the repository root. Run `node worker/build.mjs` followed by `node tests/account.test.mjs`. The test runs the Worker against isolated in-memory SQLite with a D1 adapter. It covers incorrect credentials, cross-account isolation, expiration, repeated saves, password changes and persistence across login. The public service uses a D1 binding named DB. The build overlays hosted/ onto the original static demo, which remains available separately. A static file server alone cannot provide account features.
+
 [Review 2 — Creative SPEC](https://gaplab-mnq-research.creamcedar20.chatgpt.site/spec.html) · [Page source](dist/spec.html)
 
 [Final website](https://claude.ai/artifact/B1x4aqKP2giVQ4Uxp25t8J) · [Website](https://gaplab-mnq-research.creamcedar20.chatgpt.site) · [Report an issue](https://github.com/XimenaMacavilca12/gaplab-research/issues/new/choose) · [Contributing](CONTRIBUTING.md)
